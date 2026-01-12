@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estudio Interactivo: Taller 4.0</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .perspective-1000 { perspective: 1000px; }
+        .flip-card-inner {
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+        .flipped { transform: rotateY(180deg); }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            text-align: center;
+            border-radius: 1.25rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        .flip-card-back { transform: rotateY(180deg); }
+        .bg-card-front {
+            background: #ffffff;
+            border: 3px solid #e5e7eb;
+        }
+        .bg-card-back {
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+            color: white;
+        }
+        .type-badge {
+            position: absolute;
+            top: 1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.7rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen flex flex-col items-center py-8 px-4 font-sans text-slate-900">
+
+    <div class="max-w-2xl w-full">
+        <header class="text-center mb-6">
+            <h1 class="text-3xl font-black text-blue-900 tracking-tight">TALLER 4.0: MASTERING</h1>
+            <p class="text-slate-500 font-medium">Repaso técnico integral: Cloud, Edge, Fog & DMS</p>
+        </header>
+
+        <!-- Barra de progreso -->
+        <div class="mb-4">
+            <div class="flex justify-between text-xs mb-1 font-bold text-slate-400">
+                <span id="card-counter">FICHA 1 / 50</span>
+                <span id="progress-percent">2%</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2">
+                <div id="progress-bar" class="bg-blue-600 h-2 rounded-full transition-all duration-500" style="width: 2%"></div>
+            </div>
+        </div>
+
+        <!-- Categoría -->
+        <div id="category-pill" class="inline-block px-3 py-1 bg-blue-100 text-blue-700 text-xs font-bold rounded-md mb-4 uppercase tracking-widest">
+            Modelos de Servicio
+        </div>
+
+        <!-- Tarjeta -->
+        <div class="perspective-1000 w-full h-96 relative mb-8" onclick="flipCard()">
+            <div id="card-inner" class="flip-card-inner w-full h-full">
+                <!-- Anverso -->
+                <div class="flip-card-front bg-card-front">
+                    <span id="type-badge-front" class="type-badge bg-slate-100 text-slate-500">CONCEPTO</span>
+                    <div class="flex flex-col items-center">
+                        <p id="question-text" class="text-xl md:text-2xl font-bold text-slate-800 leading-tight px-4">Cargando...</p>
+                        <div class="mt-8 flex items-center text-slate-300">
+                            <svg class="w-5 h-5 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M7 16l-4-4m0 0l4-4m-4 4h18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+                            <span class="text-xs ml-2 font-bold uppercase tracking-widest">Toca para girar</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Reverso -->
+                <div class="flip-card-back bg-card-back">
+                    <span class="type-badge bg-blue-900/30 text-blue-100">EXPLICACIÓN</span>
+                    <div class="flex flex-col items-center">
+                        <p id="answer-text" class="text-lg md:text-xl font-medium leading-relaxed px-4">Cargando...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controles -->
+        <div class="grid grid-cols-2 gap-4">
+            <button onclick="prevCard()" class="bg-white hover:bg-slate-50 text-slate-700 font-bold py-4 px-6 rounded-2xl border-2 border-slate-200 transition-all flex justify-center items-center active:scale-95">
+                <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path></svg>
+                Anterior
+            </button>
+            <button onclick="nextCard()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-6 rounded-2xl shadow-lg shadow-blue-200 transition-all flex justify-center items-center active:scale-95">
+                Siguiente
+                <svg class="w-6 h-6 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path></svg>
+            </button>
+        </div>
+
+        <p class="text-center mt-8 text-slate-400 text-xs font-medium uppercase tracking-widest">
+            Usa las flechas del teclado o clica en la tarjeta
+        </p>
+    </div>
+
+    <script>
+        const cards = [
+            // BLOQUE 1: MODELOS CLOUD (1-12)
+            { t: "CONCEPTO", cat: "Modelos Cloud", q: "¿Qué significa la 'I' en IaaS?", a: "Infraestructura (Infrastructure). Se refiere al hardware virtualizado." },
+            { t: "ANALOGÍA", cat: "Modelos Cloud", q: "En la analogía del restaurante, ¿qué modelo es 'alquilar la cocina' pero traer tú la comida y el cocinero?", a: "IaaS (Infraestructura como Servicio)." },
+            { t: "V O F", cat: "Modelos Cloud", q: "¿En el modelo SaaS el usuario debe actualizar el sistema operativo?", a: "Falso. El proveedor se encarga de todo el mantenimiento y actualizaciones." },
+            { t: "CONCEPTO", cat: "Modelos Cloud", q: "¿Qué significa PaaS?", a: "Plataforma como Servicio (Platform as a Service)." },
+            { t: "CASO DE USO", cat: "Modelos Cloud", q: "Un fabricante de coches quiere desarrollar su propia app sin gestionar servidores. ¿Qué usa?", a: "PaaS (Plataforma como Servicio)." },
+            { t: "ANALOGÍA", cat: "Modelos Cloud", q: "En el restaurante, ¿qué modelo es 'ir a mesa puesta y pedir del menú'?", a: "SaaS (Software como Servicio)." },
+            { t: "V O F", cat: "Modelos Cloud", q: "¿Gmail y Spotify son ejemplos de servicios SaaS?", a: "Verdadero. Son aplicaciones listas para usar en la nube." },
+            { t: "CONCEPTO", cat: "Modelos Cloud", q: "¿Cuál es la principal ventaja económica de la nube frente al hardware físico?", a: "Elimina la inversión inicial alta (CAPEX) y se paga por uso (OPEX)." },
+            { t: "CONCEPTO", cat: "Modelos Cloud", q: "¿Qué modelo de nube ofrece el menor control técnico al usuario pero la mayor comodidad?", a: "SaaS." },
+            { t: "V O F", cat: "Modelos Cloud", q: "¿IaaS permite escalar recursos (RAM/CPU) rápidamente?", a: "Verdadero. Es una de sus mayores ventajas." },
+            { t: "ANALOGÍA", cat: "Modelos Cloud", q: "Si el IaaS es la cocina, ¿qué es el PaaS?", a: "La cocina + los utensilios y fogones encendidos listos para trabajar." },
+            { t: "CONCEPTO", cat: "Modelos Cloud", q: "¿Qué componente de hardware sustituye la nube principalmente?", a: "El Servidor Físico." },
+
+            // BLOQUE 2: DMS Y DIGITALIZACIÓN (13-25)
+            { t: "CONCEPTO", cat: "DMS", q: "¿Qué significan las siglas DMS?", a: "Dealer Management System (Sistema de Gestión de Concesionario/Taller)." },
+            { t: "V O F", cat: "DMS", q: "¿Un DMS digital permite evitar citas duplicadas automáticamente?", a: "Verdadero. El calendario se actualiza en tiempo real para todos." },
+            { t: "CASO DE USO", cat: "DMS", q: "Para documentar un golpe al recibir un coche, ¿qué herramienta del DMS es mejor?", a: "La Recepción Activa con Tablet (fotos y checklist digital)." },
+            { t: "CONCEPTO", cat: "DMS", q: "¿Cómo mejora un DMS la comunicación con el cliente?", a: "Mediante avisos automáticos por SMS o Email cuando el coche está listo." },
+            { t: "V O F", cat: "DMS", q: "¿La firma digital en el DMS tiene menos validez que en papel?", a: "Falso. Tiene la misma validez legal y es más difícil de perder." },
+            { t: "CONCEPTO", cat: "DMS", q: "¿Qué proceso del taller se automatiza al conectar la orden de reparación con el almacén?", a: "La Facturación (las piezas se cargan solas al precio correcto)." },
+            { t: "CASO DE USO", cat: "DMS", q: "Necesitas saber si tienes pastillas de freno en stock. ¿Qué sección del DMS consultas?", a: "Gestión de Almacén / Inventario." },
+            { t: "V O F", cat: "DMS", q: "¿Un DMS en la nube permite al dueño ver el estado del taller desde su casa?", a: "Verdadero. Al estar en la nube es accesible desde cualquier dispositivo con internet." },
+            { t: "CONCEPTO", cat: "DMS", q: "¿Qué es el historial clínico del vehículo en un DMS?", a: "El registro de todas las reparaciones, piezas y kilometrajes pasados." },
+            { t: "CONCEPTO", cat: "DMS", q: "¿Cómo ayuda el DMS a cumplir con la LOPD (Protección de Datos)?", a: "Centralizando y protegiendo los datos de clientes con contraseñas y backups." },
+            { t: "CASO DE USO", cat: "DMS", q: "El mecánico termina su trabajo. ¿Cómo avisa al administrativo mediante el DMS?", a: "Cerrando o cambiando el estado de la Orden de Reparación digital." },
+            { t: "V O F", cat: "DMS", q: "¿El uso de papel carbón es más eficiente que un DMS?", a: "Falso. El papel es lento, se pierde y genera errores de transcripción." },
+            { t: "CONCEPTO", cat: "DMS", q: "¿Qué se requiere para usar un DMS Cloud?", a: "Una conexión a internet y un navegador web o app móvil." },
+
+            // BLOQUE 3: EDGE, CLOUD Y LATENCIA (26-38)
+            { t: "CONCEPTO", cat: "Edge & Latencia", q: "¿Qué es la Latencia?", a: "El tiempo de retraso en la transmisión de un paquete de datos por la red." },
+            { t: "V O F", cat: "Edge & Latencia", q: "¿A mayor distancia física del servidor, suele haber mayor latencia?", a: "Verdadero." },
+            { t: "CONCEPTO", cat: "Edge & Latencia", q: "¿Dónde se procesan los datos en el Edge Computing?", a: "En el propio dispositivo (el coche), lo más cerca posible del sensor." },
+            { t: "ANALOGÍA", cat: "Edge & Latencia", q: "En el cuerpo humano, ¿quién es el Edge Computing?", a: "La Médula Espinal (los reflejos que no pasan por el cerebro)." },
+            { t: "ANALOGÍA", cat: "Edge & Latencia", q: "En el cuerpo humano, ¿quién es el Cloud Computing?", a: "El Cerebro (procesamiento lento pero con mucha memoria)." },
+            { t: "V O F", cat: "Edge & Latencia", q: "¿El Edge Computing es más rápido que el Cloud para emergencias?", a: "Verdadero. No tiene que esperar a que los datos viajen por internet." },
+            { t: "CASO DE USO", cat: "Edge & Latencia", q: "Un coche detecta un peatón de repente. ¿Qué tecnología debe activar el freno?", a: "Edge Computing (respuesta en milisegundos)." },
+            { t: "CONCEPTO", cat: "Edge & Latencia", q: "¿Cuál es la unidad de medida ideal de latencia para un coche autónomo?", a: "Milisegundos (ms)." },
+            { t: "V O F", cat: "Edge & Latencia", q: "¿El Cloud Computing sirve para guardar el historial de viajes de un mes?", a: "Verdadero. Tiene gran capacidad de almacenamiento." },
+            { t: "CONCEPTO", cat: "Edge & Latencia", q: "¿Por qué el Edge Computing mejora la privacidad?", a: "Porque los datos sensibles no salen del coche hacia internet." },
+            { t: "V O F", cat: "Edge & Latencia", q: "¿Sin conexión a internet, el Cloud Computing sigue funcionando?", a: "Falso. El Edge sí, pero el Cloud requiere conectividad total." },
+            { t: "CASO DE USO", cat: "Edge & Latencia", q: "Análisis de Big Data para mejorar el consumo de combustible de toda una flota. ¿Edge o Cloud?", a: "Cloud Computing." },
+            { t: "CONCEPTO", cat: "Edge & Latencia", q: "¿Qué dispositivo del coche genera los datos para el Edge?", a: "Los sensores (cámaras, radar, LIDAR)." },
+
+            // BLOQUE 4: FOG COMPUTING Y CLASIFICACIÓN (39-50)
+            { t: "CONCEPTO", cat: "Fog Computing", q: "¿Qué es el Fog Computing?", a: "Una capa intermedia que procesa datos en infraestructuras locales (antenas, semáforos)." },
+            { t: "V O F", cat: "Fog Computing", q: "¿El Fog Computing está más lejos del coche que el Cloud?", a: "Falso. El Fog está entre el coche (Edge) y la nube (Cloud)." },
+            { t: "CASO DE USO", cat: "Fog Computing", q: "Un grupo de coches en un cruce debe coordinarse para no chocar. ¿Qué capa es ideal?", a: "Fog Computing (coordinación local rápida)." },
+            { t: "PASO A PASO", cat: "Fog Computing", q: "Caso Hielo: ¿A quién avisa primero el Coche A al detectar hielo?", a: "Al Nodo Fog (antena de carretera)." },
+            { t: "V O F", cat: "Fog Computing", q: "¿El Nodo Fog reenvía la alerta de hielo a los coches cercanos sin pasar por la nube?", a: "Verdadero. Así reduce la latencia al máximo." },
+            { t: "¿DÓNDE VA?", cat: "Datos", q: "Frenada de emergencia: ¿Edge, Fog o Cloud?", a: "Edge." },
+            { t: "¿DÓNDE VA?", cat: "Datos", q: "Actualización de mapas GPS: ¿Edge, Fog o Cloud?", a: "Cloud." },
+            { t: "¿DÓNDE VA?", cat: "Datos", q: "Aviso de accidente en la siguiente curva: ¿Edge, Fog o Cloud?", a: "Fog." },
+            { t: "¿DÓNDE VA?", cat: "Datos", q: "Control de tracción (ESP): ¿Edge, Fog o Cloud?", a: "Edge." },
+            { t: "¿DÓNDE VA?", cat: "Datos", q: "Estadísticas de uso anual del vehículo: ¿Edge, Fog o Cloud?", a: "Cloud." },
+            { t: "CONCEPTO", cat: "Resumen", q: "¿Cuál es el orden de las 3 capas según su distancia al usuario (de cerca a lejos)?", a: "1. Edge, 2. Fog, 3. Cloud." },
+            { t: "V O F", cat: "Resumen", q: "¿El Fog Computing ayuda a no saturar el ancho de banda de internet?", a: "Verdadero. Filtra datos localmente antes de subirlos." }
+        ];
+
+        let currentIndex = 0;
+        const cardInner = document.getElementById('card-inner');
+        const questionText = document.getElementById('question-text');
+        const answerText = document.getElementById('answer-text');
+        const cardCounter = document.getElementById('card-counter');
+        const categoryPill = document.getElementById('category-pill');
+        const progressPercent = document.getElementById('progress-percent');
+        const progressBar = document.getElementById('progress-bar');
+        const typeBadgeFront = document.getElementById('type-badge-front');
+
+        function updateCard() {
+            cardInner.classList.remove('flipped');
+            
+            setTimeout(() => {
+                const current = cards[currentIndex];
+                questionText.innerText = current.q;
+                answerText.innerText = current.a;
+                categoryPill.innerText = current.cat;
+                typeBadgeFront.innerText = current.t;
+                cardCounter.innerText = `FICHA ${currentIndex + 1} / ${cards.length}`;
+                
+                const progress = ((currentIndex + 1) / cards.length) * 100;
+                progressBar.style.width = `${progress}%`;
+                progressPercent.innerText = `${Math.round(progress)}%`;
+
+                // Colores dinámicos por tipo
+                const colors = {
+                    "V O F": "bg-amber-100 text-amber-600",
+                    "ANALOGÍA": "bg-purple-100 text-purple-600",
+                    "CASO DE USO": "bg-emerald-100 text-emerald-600",
+                    "CONCEPTO": "bg-blue-100 text-blue-600",
+                    "¿DÓNDE VA?": "bg-rose-100 text-rose-600",
+                    "PASO A PASO": "bg-indigo-100 text-indigo-600"
+                };
+                typeBadgeFront.className = `type-badge ${colors[current.t] || 'bg-slate-100 text-slate-500'}`;
+            }, 150);
+        }
+
+        function flipCard() { cardInner.classList.toggle('flipped'); }
+        function nextCard() { if (currentIndex < cards.length - 1) { currentIndex++; updateCard(); } }
+        function prevCard() { if (currentIndex > 0) { currentIndex--; updateCard(); } }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') flipCard();
+            if (e.code === 'ArrowRight') nextCard();
+            if (e.code === 'ArrowLeft') prevCard();
+        });
+
+        window.onload = updateCard;
+    </script>
+</body>
+</html>
